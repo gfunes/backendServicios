@@ -54,6 +54,20 @@ const UsuarioSchema = new Schema(
     timestamps: true,
   },
 );
+//creamos el hash antes de guardar en la BD
+UsuarioSchema.pre("save", async function () {
+  const usuario = this;
+  //preguntar si el pass no fue modificado
+  if (!usuario.isModified("password")) return;
+  //aqui hasheanmos el password
+  try {
+    const salt = await bcrypt.genSalt(10);
+    usuario.password = await bcrypt.hash(usuario.password, salt);
+  } catch (error) {
+    console.error(erorr);
+    throw error;
+  }
+});
 
 //creamos el hash antes de guardar en la bd
 UsuarioSchema.pre("save", async function () {
