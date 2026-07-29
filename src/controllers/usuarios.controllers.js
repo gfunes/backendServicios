@@ -240,7 +240,7 @@ export const login = async (req, res) => {
       sameSite: "strict",
       maxAge: 3600000,
     });
-    res.json({mensaje:'Login exitoso', nombre: usuarioBuscado.nombre})
+    res.json({mensaje:'Login exitoso', nombre: usuarioBuscado.nombreUsuario})
   } catch (error) {
     console.error(error);
     res.status(500).json({
