@@ -1,6 +1,7 @@
 import Usuario from "../models/usuario.js";
 import { transporter } from "../utils/mailer.js";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 export const crearusuario = async (req, res) => {
   try {
@@ -225,6 +226,21 @@ export const login = async (req, res) => {
       res.status(401).json({ mensaje: "tu cuenta no fue verificada aun" });
     }
     // generar el token
+    const token = jwt.sign(
+      { id: usuarioBuscado._id, rol: usuarioBuscado.rol },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "2h",
+      },
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 3600000,
+    });
+    res.json({mensaje:'Login exitoso', nombre: usuarioBuscado.nombre})
   } catch (error) {
     console.error(error);
     res.status(500).json({
