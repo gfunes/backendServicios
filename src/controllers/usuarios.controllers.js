@@ -3,20 +3,7 @@ import { transporter } from "../utils/mailer.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-export const crearusuario = async (req, res) => {
-  try {
-    //falta hashear el password
-    const usuarioNuevo = new Usuario(req.body);
-    //aqui quiero guardar en la BD
-    await usuarioNuevo.save();
-    res.status(201).json({ mensaje: "El usuario fue creado exitosamente" });
-  } catch (error) {
-    console.error(error);
-    res
-      .status(500)
-      .post({ mensaje: "Ocurrio un error, no se pudo crear el usuario" });
-  }
-};
+
 
 export const listarUsuarios = async (req, res) => {
   try {
@@ -239,7 +226,9 @@ export const login = async (req, res) => {
       sameSite: "strict",
       maxAge: 3600000,
     });
-    res.json({
+    res
+    .status(200)
+    .json({
       mensaje: "Login exitoso",
       nombre: usuarioBuscado.nombreUsuario,
     });
