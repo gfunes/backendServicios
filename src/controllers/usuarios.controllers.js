@@ -251,6 +251,22 @@ export const login = async (req, res) => {
   }
 };
 
+export const logout =async (req,res)=>{
+try{
+res.clearCookie("token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 3600000,
+    })
+    res.status(200).json({mensaje:'sesion cerrada exitosamente'})
+}catch(error){
+  console.error(error);
+  res.status(500).json({
+      mensaje: "Ocurrio un error al cerrar la sesion "})
+  }
+    };
+
 export const obtenerPerfil = async (req, res)=>{
     res.status(200).json({mensaje:'Bienvenido a tu perfil'})
 }
