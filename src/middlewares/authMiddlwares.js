@@ -17,4 +17,12 @@ export  const autenticador = (req, res, next) =>{
         console.error(error);
         res.status(403).json({mensaje: 'token invalido o expirado'})
     }
+};
+export const esAdmin = (req, res, next)=>
+    {
+    // verificar los datos del usuario si es admin o no
+ if (!req.user || req.user.rol !== 'Admin'){
+    return res.status(403).json({mensaje: 'Acceso Denegado: permisos insuficientes'})
+ }
+ next()
 }
