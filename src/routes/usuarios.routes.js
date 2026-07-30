@@ -10,7 +10,7 @@ router.route('/registro').post(registrarUsuario)
 router.route('/verificar-cuenta').post(confirmarCodigoVerificacion)
 router.route('/reenviar-codigo').post(solicitarNuevoCodigo)
 router.route('/login').post(login)
-router.route('perfil').get((req, res)=>{
+router.route('/perfil').get((req, res)=>{
     res.status(200).json({mensaje:'Bienvenido a tu perfil'})
 })
 

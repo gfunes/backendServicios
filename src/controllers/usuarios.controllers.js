@@ -212,25 +212,24 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
     // verificar si el mail es valido
-    const usuarioBuscado = await Usuario.FindOne({ email });
-    if (!usuarioBuscado) {
-      res.status(401).json({ mensaje: "credenciales invalidas - email" });
+    const usuarioBuscado = await Usuario.findOne({email});
+    if (!usuarioBuscado) { 
+      return res.status(401).json({ mensaje: "credenciales invalidas - email" });
     }
     // verificar el password
-    console.log(await bcrypt.compare(password, usuarioBuscado.password));
     if (!(await bcrypt.compare(password, usuarioBuscado.password))) {
-      res.status(401).json({ mensaje: "credenciales invalidas - password" });
+      return res.status(401).json({ mensaje: "credenciales invalidas - password" });
     }
     // chequear que el usuario este verificado
     if (!usuarioBuscado.verificado) {
-      res.status(401).json({ mensaje: "tu cuenta no fue verificada aun" });
+     return res.status(403).json({ mensaje: "tu cuenta no fue verificada aun" });
     }
     // generar el token
     const token = jwt.sign(
       { id: usuarioBuscado._id, rol: usuarioBuscado.rol },
       process.env.JWT_SECRET,
       {
-        expiresIn: "2h",
+        expiresIn: '2h',
       },
     );
 
@@ -240,7 +239,10 @@ export const login = async (req, res) => {
       sameSite: "strict",
       maxAge: 3600000,
     });
-    res.json({mensaje:'Login exitoso', nombre: usuarioBuscado.nombreUsuario})
+    res.json({
+      mensaje: "Login exitoso",
+      nombre: usuarioBuscado.nombreUsuario,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({
