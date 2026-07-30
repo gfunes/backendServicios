@@ -252,10 +252,28 @@ res.clearCookie("token", {
 }catch(error){
   console.error(error);
   res.status(500).json({
-      mensaje: "Ocurrio un error al cerrar la sesion "})
+      mensaje: "Ocurrio un error al intentar cerrar la sesion "})
   }
     };
 
 export const obtenerPerfil = async (req, res)=>{
-    res.status(200).json({mensaje:'Bienvenido a tu perfil'})
+     try {
+      const id = req.user.id
+      console.log(id)
+      //const usuarioBuscado=await Usuario.findById(id).select('-password -verificado -createdAt -updatedAt')
+      const usuarioBuscado=await Usuario.findById(id);
+      if(!usuarioBuscado){
+        return res.status(404).json({mensaje: 'no se encontro un usuario con ese ID'})
+      }
+      const perfilUsuario = {
+        nombreUsuario:usuarioBuscado.nombreUsuario,
+       email:usuarioBuscado.email,
+        rol:usuarioBuscado.rol
+      }
+      res.status(200).json(perfilUsuario)
+     }catch(error){
+      console.error(error)
+      res.status(500).json({
+      mensaje: "Ocurrio un error al obtener el perfil del usuario"})
+     }
 }
