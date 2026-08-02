@@ -17,14 +17,33 @@ export const crearServicio = async (req, res) => {
 export const listarServicios = async (req, res) => {
   try {
     //console.log(req.query)
-    const {termino} = req.query
+    const {termino, pagina, cantServicios} = req.query
+    console.log(pagina, cantServicios)
+    const paginaNumero = parseInt(pagina)
+    const limite = parseInt(cantServicios)
+    const salto = (paginaNumero-1)* limite
+
+
     const query ={}
    if(termino){
     query.nombreServicio={$regex: termino, $options: "i"} // case insensitive
    }
-
-    const servicios = await Servicio.find(query).populate('categoria','nombre descripcion')
-    res.status(200).json(servicios);
+//tratemos de no usar varias consultas sueltas
+    //const servicios = await Servicio.find(query).populate('categoria','nombre descripcion')
+    //const cantidadTotal =await Servicio.countDocuments(query)
+    
+    // version optimizada de la consulta
+    const [servicios, cantidadTotal]= await Promise.all([
+      //devuelve la cantdidad de servicios por pagina
+      Servicio.find(query).populate('categoria','nombre descripcion').skip(salto).limit(limite),
+      Servicio.countDocuments(query)
+    ])
+    res.status(200).json({
+      servicios,
+    cantidadTotal,
+    paginaActual:paginaNumero,
+    totalPaginas: Math.ceil(cantidadTotal / limite)
+  });
   } catch (error) {
     console.error(error);
     res
