@@ -1,10 +1,12 @@
 import Servicio from "../models/servicio.js";
+import buscarOCrearCarrito from "../utils/buscarCarrito.js";
 
 export const agregarAlcarrito = async (req, res) => {
   try {
+    //res.send("enviamos algo al carrito");
     // aqui va la logica del corrito
     const { servicio, cantidad } = req.body;
-    const usesID = req.user.id;
+    const userId = req.user.id;
     // verificar si el servicios existe
     const servicioBuscado = await Servicio.findById(servicio);
     //console.log(servicioBuscado);
@@ -13,9 +15,35 @@ export const agregarAlcarrito = async (req, res) => {
         .status(400)
         .json({ mensaje: "el servicio solicitado no existe" });
     }
-
-    //res.send("enviamos algo al carrito");
     //buscar o crear el carrito
+    const carrito = await buscarOCrearCarrito(userId);
+    console.log("carrito antes", carrito.items);
+    const itemIndex = carrito.items.findIndex(
+      // findindex devuelve  -1 si el array esta vacio
+      (item) => item.servicio.toString() === servicio,
+    );
+    console.log(itemIndex);
+    //tengo este servicio en el carrito?
+    if (itemIndex > -1) {
+     // console.log("actualizar carrito");
+      carrito.items[itemIndex].cantidad += parseInt(cantidad)
+    } else {
+      //agregar el servicio al carrito
+      carrito.items.push({
+        servicio,
+        cantidad,
+      });
+    }
+    //console.log(carrito.items);
+    await carrito.save();
+    //agregar el nombre del servicio al carrito
+    await carrito.populate('items.servicio','nombreServicio precio')
+    res
+      .status(201)
+      .json({
+        mensaje: " Servicio agregado al carrito correctamente",
+        carrito,
+      });
   } catch (error) {
     console.error(error);
     res.status(500).json({

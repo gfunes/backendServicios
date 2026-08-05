@@ -11,22 +11,18 @@ const carritoSchema = new Schema(
     items: [
       {
         servicio: {
-          type: Schema.Types.ObjertId,
+          type: Schema.Types.ObjectId,
           ref: "servicio",
           required: true,
         },
-        cantidad: {
-          type: Numbre,
-          default: 1,
-          min: 1,
-        },
+        cantidad: { type: Number, default: 1, min: 1 },
       },
     ],
   },
   {
-    timeStamps: true,
+    timestamps: true,
   },
 );
-const Carrito = mongoose.model('carrito',carritoSchema)
+const Carrito = mongoose.model("carrito", carritoSchema);
 
-export default Carrito
+export default Carrito;
