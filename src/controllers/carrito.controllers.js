@@ -51,3 +51,21 @@ export const agregarAlcarrito = async (req, res) => {
     });
   }
 };
+export const ObtenerCarrito = async (req, res) => {
+  try { 
+       const userId = req.user.id
+       const carrito = await buscarOCrearCarrito(userId)
+        await carrito.populate('items.servicio', 'nombreServicio precio imagen')
+
+
+       res.status(200).json(carrito)
+
+
+
+  }catch (error) {
+    console.error(error);
+    res.status(500).json({
+      mensaje: " Ocurrio un error al listar el carrito",
+    });
+  }
+}
