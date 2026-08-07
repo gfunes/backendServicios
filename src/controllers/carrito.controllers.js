@@ -25,8 +25,8 @@ export const agregarAlcarrito = async (req, res) => {
     console.log(itemIndex);
     //tengo este servicio en el carrito?
     if (itemIndex > -1) {
-     // console.log("actualizar carrito");
-      carrito.items[itemIndex].cantidad += parseInt(cantidad)
+      // console.log("actualizar carrito");
+      carrito.items[itemIndex].cantidad += parseInt(cantidad);
     } else {
       //agregar el servicio al carrito
       carrito.items.push({
@@ -37,13 +37,11 @@ export const agregarAlcarrito = async (req, res) => {
     //console.log(carrito.items);
     await carrito.save();
     //agregar el nombre del servicio al carrito
-    await carrito.populate('items.servicio','nombreServicio precio')
-    res
-      .status(201)
-      .json({
-        mensaje: " Servicio agregado al carrito correctamente",
-        carrito,
-      });
+    await carrito.populate("items.servicio", "nombreServicio precio");
+    res.status(201).json({
+      mensaje: " Servicio agregado al carrito correctamente",
+      carrito,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({
@@ -52,20 +50,34 @@ export const agregarAlcarrito = async (req, res) => {
   }
 };
 export const ObtenerCarrito = async (req, res) => {
-  try { 
-       const userId = req.user.id
-       const carrito = await buscarOCrearCarrito(userId)
-        await carrito.populate('items.servicio', 'nombreServicio precio imagen')
+  try {
+    const userId = req.user.id;
+    const carrito = await buscarOCrearCarrito(userId);
+    await carrito.populate("items.servicio", "nombreServicio precio imagen");
 
-
-       res.status(200).json(carrito)
-
-
-
-  }catch (error) {
+    res.status(200).json(carrito);
+  } catch (error) {
     console.error(error);
     res.status(500).json({
-      mensaje: " Ocurrio un error al listar el carrito",
+      mensaje: " Ocurrio un error al obtener el carrito",
     });
   }
-}
+};
+export const vaciarCarrito = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const carrito = await buscarOCrearCarrito(userId);
+    //limpiar el array de items
+    carrito.items = [];
+
+    await carrito.save();
+    res
+      .status(200)
+      .json({ mensaje: " el carrito fue vaciado correctamente", carrito });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      mensaje: " Ocurrio un error al intentar borrar el carrito",
+    });
+  }
+};
